@@ -1,1 +1,1 @@
-export default { plugins: [] }
+module.exports={content:["./app/**/*.{js,tsx}","./components/**/*.tsx"],corePlugins:{preflight:false}}
