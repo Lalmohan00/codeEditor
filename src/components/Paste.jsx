@@ -1,136 +1,138 @@
-import { useState, useEffect } from "react";
-import { useDispatch, useSelector } from "react-redux";
-import { removeFromPastes } from "../redux/pasteSlice";
-import toast from "react-hot-toast";
-import { Link } from "react-router-dom";
-import { FaEdit, FaEye, FaTrashAlt, FaCopy, FaShareAlt, FaCalendarAlt } from "react-icons/fa";
-import { ShareSocial } from "react-share-social";
-
-const Paste = () => {
-    const pastes = useSelector((state) => state.paste.pastes);
-    const dispatch = useDispatch();
-    const [searchTerm, setSearchTerm] = useState("");
-    const [visibleShareId, setVisibleShareId] = useState(null);
-
-    const filterdata = pastes.filter((paste) =>
-        paste.title.toLowerCase().includes(searchTerm.toLowerCase())
-    );
-
-    function handleDelete(pasteId) {
-        dispatch(removeFromPastes(pasteId));
+import { useState } from 'react';
+import { useSelector, useDispatch } from 'react-redux';
+import { Link } from 'react-router-dom';
+import {
+  FiPlus,
+  FiEdit2,
+  FiTrash2,
+  FiCopy,
+  FiLink,
+  FiCode,
+  FiSearch,
+} from 'react-icons/fi';
+import { languages, commit } from '../redux/PasteSlice';
+import { copy, share, editURL, viewURL } from '../utils';
+export default function Paste() {
+  const items = useSelector((s) => s.paste.items);
+  const dispatch = useDispatch();
+  const [query, search] = useState(''),
+    [lang, filter] = useState('');
+  const results = items.filter(
+    (p) =>
+      (!lang || lang === p.language) &&
+      (p.title + ' ' + p.content)
+        .toLowerCase()
+        .includes(query.trim().toLowerCase()),
+  );
+  function remove(p) {
+    if (
+      confirm('Delete “' + p.title + '” and its draft from this browser?') &&
+      dispatch(commit('delete', p))
+    ) {
+      try {
+        sessionStorage.removeItem('snippet-draft:' + p._id);
+      } catch {
+        /* optional */
+      }
     }
-
-    // Hide social icons on outside click
-    useEffect(() => {
-        const handleOutsideClick = () => setVisibleShareId(null);
-        document.addEventListener("click", handleOutsideClick);
-        return () => document.removeEventListener("click", handleOutsideClick);
-    }, []);
-
-    const handleShareClick = (e, pasteId) => {
-        e.stopPropagation(); // Prevent triggering the outside click listener
-        setVisibleShareId(visibleShareId === pasteId ? null : pasteId);
-    };
-
-    const truncateContent = (content, limit = 100) => {
-        return content.length > limit ? `${content.substring(0, limit)}...` : content;
-    };
-
-    return (
-        <div className="p-6 bg-gray-100 min-h-screen">
-            <h1 className="text-3xl font-bold text-center text-blue-700 mb-6">All Pastes</h1>
-
-            <div className="mb-4">
-                <input
-                    className="p-3 border border-blue-300 rounded w-full shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    type="search"
-                    placeholder="Search pastes..."
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                />
-            </div>
-
-            <div className="flex flex-col gap-6">
-                {filterdata.length > 0 ? (
-                    filterdata.map((paste, index) => (
-                        <div
-                            key={index}
-                            className="border p-4 rounded-lg shadow-md bg-white relative hover:shadow-lg transition duration-200"
-                        >
-                            <div className="font-semibold text-lg text-blue-700 mb-2">
-                                {paste.title}
-                            </div>
-                            <div className="text-gray-600 mb-4">
-                                {truncateContent(paste.content, 100)}
-                            </div>
-
-                            {/* Icons in the top-right corner */}
-                            <div className="absolute top-2 right-4 flex gap-3 text-xl">
-                                <button className="text-blue-500">
-                                    <Link to={`/?pasteId=${paste?._id}`}>
-                                        <FaEdit />
-                                    </Link>
-                                </button>
-                                <button className="text-green-500">
-                                    <Link to={`/pastes/${paste?._id}`}>
-                                        <FaEye />
-                                    </Link>
-                                </button>
-                                <button
-                                    className="text-red-500"
-                                    onClick={() => handleDelete(paste?._id)}
-                                >
-                                    <FaTrashAlt />
-                                </button>
-                                <button
-                                    className="text-orange-500"
-                                    onClick={() => {
-                                        navigator.clipboard.writeText(paste?.content);
-                                        toast.success("Copied to clipboard");
-                                    }}
-                                >
-                                    <FaCopy />
-                                </button>
-                                <div className="relative">
-                                    <button
-                                        className="text-purple-500"
-                                        onClick={(e) => handleShareClick(e, paste._id)}
-                                    >
-                                        <FaShareAlt />
-                                    </button>
-                                    {visibleShareId === paste._id && (
-                                        <div
-                                            className="absolute top-8 right-0 bg-white border rounded shadow p-2 z-10"
-                                            onClick={(e) => e.stopPropagation()}
-                                        >
-                                            <ShareSocial
-                                                url={`http://pastes/${paste._id}`}
-                                                socialTypes={[
-                                                    "facebook",
-                                                    "twitter",
-                                                    "linkedin",
-                                                    "whatsapp",
-                                                ]}
-                                                style={{ borderRadius: "10px", overflow: "hidden" }}
-                                            />
-                                        </div>
-                                    )}
-                                </div>
-                            </div>
-
-                            {/* Date with icon */}
-                            <div className="text-sm text-gray-500 flex items-center gap-2 mt-4">
-                                <FaCalendarAlt className="text-blue-500" />
-                                {new Date(paste.createdAt).toLocaleString()}
-                            </div>
-                        </div>
-                    ))
-                ) : (
-                    <div className="text-center text-gray-500">No pastes found.</div>
-                )}
-            </div>
+  }
+  return (
+    <>
+      <div className="heading">
+        <div>
+          <div className="eyebrow">My snippets</div>
+          <h1>Library</h1>
         </div>
-    );
-};
-
-export default Paste;
+        <Link className="primary" to="/">
+          <FiPlus />
+          New snippet
+        </Link>
+      </div>
+      <div className="formrow">
+        <label className="search">
+          <FiSearch />
+          <input
+            aria-label="Search"
+            type="search"
+            value={query}
+            onChange={(e) => search(e.target.value)}
+            placeholder="Search titles and code"
+          />
+        </label>
+        <select
+          aria-label="Filter by language"
+          value={lang}
+          onChange={(e) => filter(e.target.value)}
+        >
+          <option value="">All languages</option>
+          {Object.entries(languages).map(([v, [name]]) => (
+            <option value={v} key={v}>
+              {name}
+            </option>
+          ))}
+        </select>
+      </div>
+      {!results.length && (
+        <div className="empty">
+          <FiCode />
+          <h2>{items.length ? 'No matches' : 'Your library is empty'}</h2>
+          {items.length ? (
+            <button
+              onClick={() => {
+                search('');
+                filter('');
+              }}
+            >
+              Clear filters
+            </button>
+          ) : (
+            <Link to="/">Create your first snippet →</Link>
+          )}
+        </div>
+      )}
+      <div className="grid">
+        {results.map((p) => (
+          <article key={p._id}>
+            <Link to={viewURL(p._id)}>
+              <small>{languages[p.language][0]}</small>
+              <h2>{p.title || 'Untitled'}</h2>
+              <pre>{p.content}</pre>
+            </Link>
+            <div className="actions">
+              <small>
+                {p.updatedAt || p.createdAt
+                  ? new Date(p.updatedAt || p.createdAt).toLocaleDateString()
+                  : 'Saved'}
+              </small>
+              <Link title="Edit" aria-label="Edit" to={editURL(p._id)}>
+                <FiEdit2 />
+              </Link>
+              <button
+                title="Copy code"
+                aria-label="Copy code"
+                onClick={() => copy(p.content)}
+              >
+                <FiCopy />
+              </button>
+              <button
+                title="Share snapshot"
+                aria-label="Share snapshot"
+                onClick={() => share(p)}
+              >
+                <FiLink />
+              </button>
+              <button
+                className="danger"
+                title="Delete"
+                aria-label="Delete"
+                onClick={() => remove(p)}
+              >
+                <FiTrash2 />
+              </button>
+            </div>
+          </article>
+        ))}
+      </div>
+    </>
+  );
+}

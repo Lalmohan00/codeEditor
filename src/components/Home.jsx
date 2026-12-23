@@ -1,244 +1,179 @@
-// import { useEffect, useState } from "react";
-// import { useDispatch, useSelector } from "react-redux";
-// import { useSearchParams } from "react-router-dom";
-// import { addToPastes, updateToPastes } from "../redux/pasteSlice";
+import { useState, useEffect } from 'react';
+import { useSelector, useDispatch } from 'react-redux';
+import { useNavigate, useSearchParams, Link } from 'react-router-dom';
+import { FiSave, FiPlus, FiArrowUpRight } from 'react-icons/fi';
+import toast from 'react-hot-toast';
+import { commit, languages, clean } from '../redux/PasteSlice';
+import { viewURL } from '../utils';
+import Code from './Code';
+const blank = { title: '', content: '', language: 'javascript' };
+const demo = {
+  title: 'Group by category',
+  language: 'javascript',
+  content: `// Group records by a shared property
+function groupBy(items, key) {
+  const groups = new Map();
 
-// const Home = () => {
-//     const [title, setTitle] = useState("");
-//     const [value, setValue] = useState("");
-//     const [searchParams, setSearchParams] = useSearchParams();
-//     const pasteId = searchParams.get("pasteId");
-//     const dispatch = useDispatch();
-//     const allPastes = useSelector((state) => state.paste.pastes);
+  for (const item of items) {
+    const value = item[key];
+    if (!groups.has(value)) groups.set(value, []);
+    groups.get(value).push(item);
+  }
 
-//     function createPaste() {
-//         const paste = {
-//             title: title,
-//             content: value,
-//             _id: pasteId || Date.now().toString(36),
-//             createdAt: new Date().toISOString(),
-//         };
+  return groups;
+}
 
-//         if (pasteId) {
-//             // Update paste
-//             dispatch(updateToPastes(paste));
-//         } else {
-//             // Create paste
-//             dispatch(addToPastes(paste));
-//         }
-
-//         // After creation or update
-//         setTitle("");
-//         setValue("");
-//         setSearchParams({});
-//     }
-
-//     useEffect(() => {
-//         if (pasteId) {
-//             const paste = allPastes.find((paste) => paste._id === pasteId);
-//             setTitle(paste.title);
-//             setValue(paste.content);
-//         }
-//     }, [pasteId, allPastes]);
-
-//     return (
-//         <div className="min-h-screen bg-gradient-to-b from-indigo-100 to-purple-200 p-6 flex justify-center items-center">
-//             <div className="max-w-3xl w-full bg-white shadow-xl rounded-lg overflow-hidden">
-//                 <header className="bg-gradient-to-r from-blue-500 to-purple-500 text-white py-6 px-8 text-center">
-//                     <h1 className="text-3xl font-bold">
-//                         {pasteId ? "Update Your Paste" : "Create a New Paste"}
-//                     </h1>
-//                 </header>
-//                 <div className="p-8">
-//                     <div className="mb-6">
-//                         <label className="block text-lg font-semibold text-gray-700 mb-2">
-//                             Title
-//                         </label>
-//                         <input
-//                             className="w-full p-4 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-//                             type="text"
-//                             placeholder="Enter your title"
-//                             value={title}
-//                             onChange={(e) => setTitle(e.target.value)}
-//                         />
-//                     </div>
-//                     <div className="mb-6">
-//                         <label className="block text-lg font-semibold text-gray-700 mb-2">
-//                             Content
-//                         </label>
-//                         <textarea
-//                             className="w-full p-4 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-//                             placeholder="Write your content here..."
-//                             value={value}
-//                             onChange={(e) => setValue(e.target.value)}
-//                             rows={8}
-//                         />
-//                     </div>
-//                     <button
-//                         onClick={createPaste}
-//                         className="w-full bg-gradient-to-r from-blue-500 to-purple-500 hover:from-purple-500 hover:to-blue-500 text-white font-semibold py-3 rounded-lg shadow-md transition duration-300"
-//                     >
-//                         {pasteId ? "Update Paste" : "Create Paste"}
-//                     </button>
-//                 </div>
-//                 <footer className="bg-gray-100 text-gray-500 text-center py-4">
-//                     <p>Made with ❤️ for your ideas</p>
-//                 </footer>
-//             </div>
-//         </div>
-//     );
-// };
-
-// export default Home;
-
-
-// <-----------------Above code Sahi kam kar raha hai nichhe mai code editor banane ki kosis kar raha hu----------------------->
-
-
-import { useEffect, useState } from "react";
-import { useDispatch, useSelector } from "react-redux";
-import { useSearchParams } from "react-router-dom";
-import { addToPastes, updateToPastes } from "../redux/pasteSlice";
-import CodeMirror from "@uiw/react-codemirror";
-import { javascript } from "@codemirror/lang-javascript";
-import { python } from "@codemirror/lang-python";
-import { java } from "@codemirror/lang-java";
-import { oneDark } from "@codemirror/theme-one-dark";
-import { ResizableBox } from "react-resizable";
-import "react-resizable/css/styles.css";
-
-const Home = () => {
-    const [title, setTitle] = useState("");
-    const [value, setValue] = useState("");
-    const [language, setLanguage] = useState("javascript");
-    const [searchParams, setSearchParams] = useSearchParams();
-    const pasteId = searchParams.get("pasteId");
-    const dispatch = useDispatch();
-    const allPastes = useSelector((state) => state.paste.pastes);
-
-    // Create or update paste
-    function createPaste() {
-        const paste = {
-            title: title,
-            content: value,
-            _id: pasteId || Date.now().toString(36),
-            createdAt: new Date().toISOString(),
-        };
-
-        if (pasteId) {
-            // Update paste
-            dispatch(updateToPastes(paste));
-        } else {
-            // Create paste
-            dispatch(addToPastes(paste));
-        }
-
-        // After creation or update, reset form
-        setTitle("");
-        setValue("");
-        setSearchParams({});
-    }
-
-    // Effect to load paste content if editing
-    useEffect(() => {
-        if (pasteId) {
-            const paste = allPastes.find((paste) => paste._id === pasteId);
-            setTitle(paste.title);
-            setValue(paste.content);
-        }
-    }, [pasteId, allPastes]);
-
-    // Function to get the selected language mode for CodeMirror
-    const getLanguageMode = () => {
-        switch (language) {
-            case "python":
-                return python();
-            case "java":
-                return java();
-            default:
-                return javascript();
-        }
-    };
-
-    // Reset the editor content when language changes
-    const handleLanguageChange = (e) => {
-        setLanguage(e.target.value);
-        setValue("");  // Clear content when language is changed
-    };
-
-    return (
-        <div className="min-h-screen bg-gradient-to-b from-indigo-100 to-purple-200 p-6 flex justify-center items-center">
-            <div className="max-w-3xl w-full bg-white shadow-xl rounded-lg overflow-hidden">
-                <header className="bg-gradient-to-r from-blue-500 to-purple-500 text-white py-6 px-8 text-center">
-                    <h1 className="text-3xl font-bold">
-                        {pasteId ? "Update Your Paste" : "Create a New Paste"}
-                    </h1>
-                </header>
-                <div className="p-8">
-                    <div className="mb-6">
-                        <label className="block text-lg font-semibold text-gray-700 mb-2">
-                            Title
-                        </label>
-                        <input
-                            className="w-full p-4 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                            type="text"
-                            placeholder="Enter your title"
-                            value={title}
-                            onChange={(e) => setTitle(e.target.value)}
-                        />
-                    </div>
-
-                    {/* CodeMirror Container with language selector */}
-                    <div className="relative mb-6">
-                        <label className="block text-lg font-semibold text-gray-700 mb-2">
-                            Content
-                        </label>
-
-                        {/* Language Selector inside the CodeMirror editor */}
-                        <select
-                            className="absolute top-2 right-2 p-2 bg-white border rounded-md shadow-sm focus:ring-2 focus:ring-blue-500"
-                            value={language}
-                            onChange={handleLanguageChange}
-                        >
-                            <option value="javascript">JavaScript</option>
-                            <option value="python">Python</option>
-                            <option value="java">Java</option>
-                        </select>
-
-                        <ResizableBox
-                            width={700}
-                            height={200}
-                            minConstraints={[400, 100]}
-                            maxConstraints={[800, 400]}
-                            axis="both"
-                        >
-                            <CodeMirror
-                                value={value}
-                                height="200px"
-                                extensions={[getLanguageMode()]}
-                                theme={oneDark}
-                                onChange={(editorValue) => setValue(editorValue)}
-                                style={{
-                                    display: 'block',
-                                    textAlign: 'left', // Ensures content starts from the left
-                                }}
-                            />
-                        </ResizableBox>
-                    </div>
-
-                    <button
-                        onClick={createPaste}
-                        className="w-full bg-gradient-to-r from-blue-500 to-purple-500 hover:from-purple-500 hover:to-blue-500 text-white font-semibold py-3 rounded-lg shadow-md transition duration-300"
-                    >
-                        {pasteId ? "Update Paste" : "Create Paste"}
-                    </button>
-                </div>
-                <footer className="bg-gray-100 text-gray-500 text-center py-4">
-                    <p>Made with ❤️ by Lalmohan</p>
-                </footer>
-            </div>
-        </div>
-    );
+const tasks = [{ status: "open" }, { status: "done" }];
+console.log(groupBy(tasks, "status"));`,
 };
-
-export default Home;
+function draft(key, original) {
+  try {
+    const raw = sessionStorage.getItem(key);
+    if (raw) return clean(JSON.parse(raw));
+  } catch {
+    /* Editing still works with storage blocked. */
+  }
+  return original;
+}
+function Editor({ original, id }) {
+  const key = 'snippet-draft:' + (id || 'new');
+  const [item, set] = useState(() => draft(key, original));
+  const [warning, warn] = useState(false);
+  const navigate = useNavigate(),
+    dispatch = useDispatch();
+  const dirty = ['title', 'content', 'language'].some(
+    (k) => item[k] !== original[k],
+  );
+  function change(update) {
+    const next = { ...item, ...update };
+    set(next);
+    try {
+      sessionStorage.setItem(key, JSON.stringify(next));
+      warn(false);
+    } catch {
+      warn(true);
+    }
+  }
+  function reset() {
+    if (dirty && !confirm('Discard your unsaved changes?')) return;
+    try {
+      sessionStorage.removeItem(key);
+    } catch {
+      /* optional */
+    }
+    set(original);
+    warn(false);
+  }
+  function save() {
+    if (!item.title.trim()) return toast.error('Enter a title.');
+    if (!item.content.trim()) return toast.error('Enter some code.');
+    const now = new Date().toISOString();
+    const record = {
+      ...original,
+      ...item,
+      title: item.title.trim(),
+      _id: id || crypto.randomUUID(),
+      createdAt: original.createdAt || now,
+      updatedAt: now,
+    };
+    if (dispatch(commit(id ? 'edit' : 'create', record))) {
+      try {
+        sessionStorage.removeItem(key);
+      } catch {
+        /* optional */
+      }
+      navigate(viewURL(record._id));
+    }
+  }
+  useEffect(() => {
+    function shortcut(event) {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') {
+        event.preventDefault();
+        save();
+      }
+    }
+    window.addEventListener('keydown', shortcut, true);
+    return () => window.removeEventListener('keydown', shortcut, true);
+  });
+  return (
+    <>
+      <div className="heading">
+        <div>
+          <div className="eyebrow">Workspace</div>
+          <h1>{id ? 'Edit snippet' : 'New snippet'}</h1>
+        </div>
+        <button className="primary" onClick={save}>
+          <FiSave />
+          {id ? 'Save changes' : 'Save snippet'}
+        </button>
+      </div>
+      <div className="formrow">
+        <label>
+          Title
+          <input
+            placeholder="Give your snippet a name"
+            value={item.title}
+            maxLength={140}
+            onChange={(e) => change({ title: e.target.value })}
+          />
+        </label>
+        <label>
+          Language
+          <select
+            value={item.language}
+            onChange={(e) => change({ language: e.target.value })}
+          >
+            {Object.entries(languages).map(([v, [name]]) => (
+              <option key={v} value={v}>
+                {name}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+      <Code item={item} onChange={(content) => change({ content })} />
+      <div className="below">
+        <small>
+          {warning
+            ? 'Draft storage unavailable'
+            : dirty
+              ? 'Draft kept in this tab'
+              : 'Ctrl / ⌘ + S to save'}
+        </small>
+        {!id && !item.content && !item.title ? (
+          <button onClick={() => change(demo)}>
+            <FiPlus />
+            Load example
+          </button>
+        ) : (
+          <button onClick={reset} disabled={!dirty}>
+            {id ? 'Revert changes' : 'Clear draft'}
+          </button>
+        )}
+      </div>
+    </>
+  );
+}
+export default function Home() {
+  const [params] = useSearchParams();
+  const id = params.get('pasteId');
+  const items = useSelector((s) => s.paste.items);
+  const original = id ? items.find((x) => x._id === id) : blank;
+  if (!original)
+    return <Link to="/pastes">Snippet unavailable. Return to library.</Link>;
+  return (
+    <>
+      <Editor key={id || 'new'} id={id} original={original} />
+      {items.length > 0 && (
+        <section className="recent">
+          <h2>Recently saved</h2>
+          {items.slice(0, 3).map((p) => (
+            <Link key={p._id} to={viewURL(p._id)}>
+              {p.title || 'Untitled'} <FiArrowUpRight />
+            </Link>
+          ))}
+        </section>
+      )}
+    </>
+  );
+}
